@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b49">
+<title>RutaLista — Entregas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{font-family:system-ui,Arial,sans-serif;color:#18212f;background:#f3f6fa}*{box-sizing:border-box}body{margin:0}.app{max-width:920px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 16px}.brand{font-size:25px;font-weight:900}.brand span{color:#1877e8}.pill{font-size:11px;background:#e5f1ff;color:#1766c2;padding:7px 10px;border-radius:30px;font-weight:800}
+.hero{background:#142b49;color:white;border-radius:20px;padding:20px}.hero h1{font-size:24px;margin:0 0 6px}.hero p{color:#cbd8e8;margin:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}.stat{background:#ffffff17;border:1px solid #ffffff22;border-radius:12px;padding:9px}.stat b{display:block;font-size:19px}.stat small{font-size:11px;color:#cbd8e8}
+.card{background:white;border:1px solid #e2e8f0;border-radius:17px;padding:15px;margin:13px 0;box-shadow:0 3px 12px #162c4608}h2{font-size:17px;margin:0 0 10px}.muted{color:#64748b;font-size:12px;line-height:1.45}label{display:block;font-size:12px;font-weight:800;color:#475569;margin:9px 0 5px}input,textarea{width:100%;border:1px solid #d5deea;border-radius:10px;padding:11px;font:inherit;background:white;color:#18212f}textarea{min-height:74px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}button,.btn{border:0;border-radius:10px;padding:11px 13px;font:inherit;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}.primary{background:#176fe5;color:white}.secondary{background:#eaf2fc;color:#185ca8}.dark{background:#142b49;color:white}.danger{background:#fff0f0;color:#b42318}.full{width:100%;margin-top:9px}.upload{border:2px dashed #b7c9df;background:#f7faff;border-radius:13px;padding:15px;text-align:center}.upload input{border:0;padding:7px;margin-top:6px}.notice{background:#fff8e8;border:1px solid #f5dfad;padding:10px;border-radius:11px;font-size:12px;color:#72551a;line-height:1.4}.status{margin:9px 0;font-size:12px;color:#185ca8;font-weight:700}
+.draft{border:1px solid #dce5ef;border-radius:13px;padding:12px;margin:10px 0;background:#fbfdff}.drafthead,.stophead{display:flex;justify-content:space-between;gap:8px;align-items:center}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#fff1ce;color:#805800;font-weight:900}.tag.dup{background:#ffe4e4;color:#a21c1c}.stop{border:1px solid #e2e8f0;border-radius:13px;padding:12px;margin:9px 0}.badge{font-size:10px;padding:5px 7px;border-radius:20px;background:#fff4d8;color:#875b00;font-weight:900}.done{background:#e7f8ee;color:#14733b}.stop p{margin:5px 0;font-size:12px;color:#526174;overflow-wrap:anywhere}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.actions button{padding:8px 9px;font-size:11px}.hidden{display:none}footer{text-align:center;color:#8190a3;font-size:11px;padding:15px}
+@media(max-width:560px){.app{padding:10px}.row{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:21px}}
+</style></head><body><main class="app">
+<header><div class="brand">Ruta<span>Lista</span></div><div class="pill">MODO MOTOCICLETA</div></header>
+<section class="hero"><h1>Tus entregas, en el mejor orden.</h1><p>Lee varias guías, revisa los datos y organiza tus paradas.</p><div class="stats"><div class="stat"><b id="total">0</b><small>Paquetes</small></div><div class="stat"><b id="pending">0</b><small>Pendientes</small></div><div class="stat"><b id="delivered">0</b><small>Entregados</small></div><div class="stat"><b id="collected">$0</b><small>Contraentrega cobrada</small></div></div></section>
+
+<section class="card"><h2>1. Leer varias etiquetas a la vez</h2><div class="upload"><b>📷 Toma o selecciona varias fotos</b><div class="muted">Puedes seleccionar muchas imágenes en una sola tanda. La app intenta separar cada etiqueta y detectar teléfono, dirección, guía y contraentrega.</div><input id="photos" type="file" accept="image/*" capture="environment" multiple></div><div id="ocrStatus" class="status">Listo para recibir fotografías.</div><div id="drafts"></div><button id="saveAll" class="primary full hidden">Guardar todos los paquetes revisados</button><div class="notice" style="margin-top:10px">Importante: el reconocimiento es una ayuda, no es infalible. Revisa especialmente dirección, teléfono y valor antes de guardar. El OCR requiere internet y descarga el motor al usarlo por primera vez.</div></section>
+
+<section class="card"><h2>2. Agregar paquete manualmente</h2>
+<label>Destinatario</label><input id="name" placeholder="Nombre del destinatario"><div class="row"><div><label>Teléfono</label><input id="phone" placeholder="Número de contacto"></div><div><label>Guía / referencia</label><input id="ref" placeholder="Número de guía"></div></div>
+<label>Dirección completa</label><input id="address" placeholder="Dirección, barrio, ciudad"><div class="row"><div><label>Contraentrega (COP)</label><input id="cash" type="number" min="0" placeholder="0"></div><div><label>Notas</label><input id="notes" placeholder="Apto, torre, indicaciones"></div></div><button id="add" class="primary full">＋ Guardar paquete</button></section>
+
+<section class="card"><h2>3. Preparar recorrido</h2><label>Punto de salida</label><input id="origin" placeholder="Dirección de salida o coordenadas GPS"><div class="actions"><button class="secondary" id="gps">◎ Usar ubicación GPS</button><button class="primary" id="optimize">Ordenar paradas</button></div><p class="muted">Orden aproximado por cercanía geográfica. No calcula tráfico ni sentidos viales.</p><div id="routeInfo" class="muted"></div><button id="navigate" class="dark full hidden">Abrir siguiente tramo en Google Maps ↗</button></section>
+
+<section class="card"><h2>4. Paquetes de la jornada <span id="countLabel" class="muted"></span></h2><div id="list"><p class="muted">Todavía no has agregado paquetes.</p></div><div class="actions"><button id="export" class="secondary">Exportar CSV</button><button id="clear" class="danger">Borrar pendientes</button></div></section>
+<section class="card"><h2>Historial de entregas</h2><div id="history" class="muted">Las entregas completadas aparecerán aquí.</div></section>
+<footer>RutaLista · Versión mejorada 2 · Datos guardados en este dispositivo</footer></main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let stops=JSON.parse(localStorage.getItem('rutalista_stops')||'[]'), history=JSON.parse(localStorage.getItem('rutalista_history')||'[]'), drafts=[];
+const money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(n)||0);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const persist=()=>{localStorage.setItem('rutalista_stops',JSON.stringify(stops));localStorage.setItem('rutalista_history',JSON.stringify(history));render()};
+function render(){
+ $('total').textContent=stops.length;$('pending').textContent=stops.filter(s=>!s.done).length;$('delivered').textContent=stops.filter(s=>s.done).length;
+ $('collected').textContent=money(stops.filter(s=>s.done).reduce((a,s)=>a+(+s.cash||0),0));$('countLabel').textContent='('+stops.length+')';
+ $('list').innerHTML=stops.length?'':'<p class="muted">Todavía no has agregado paquetes.</p>';
+ stops.forEach((s,i)=>{let d=document.createElement('div');d.className='stop';d.innerHTML=`<div class="stophead"><b>${i+1}. ${esc(s.name||'Destinatario')}</b><span class="badge ${s.done?'done':''}">${s.done?'ENTREGADO':'PENDIENTE'}</span></div><p>${esc(s.address)}</p><p>☎ ${esc(s.phone||'Sin teléfono')} · Contraentrega: <b>${money(s.cash)}</b> · Guía: ${esc(s.ref||'Sin referencia')}</p>${s.notes?`<p>Nota: ${esc(s.notes)}</p>`:''}<div class="actions"><button class="secondary" data-nav="${s.id}">Navegar</button><button class="secondary" data-done="${s.id}">${s.done?'Reabrir':'Marcar entregado'}</button><button class="danger" data-del="${s.id}">Eliminar</button></div>`;$('list').appendChild(d)});
+ $('history').innerHTML=history.length?history.slice().reverse().map(h=>`<p>✓ ${esc(h.name)} — ${esc(h.address)} · ${new Date(h.date).toLocaleString('es-CO')} · ${money(h.cash)}</p>`).join(''):'Las entregas completadas aparecerán aquí.';
+ document.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{let s=stops.find(x=>x.id===b.dataset.done);s.done=!s.done;if(s.done)history.push({...s,date:Date.now()});else history=history.filter(h=>h.id!==s.id);persist()});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{stops=stops.filter(s=>s.id!==b.dataset.del);persist()});
+ document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{let s=stops.find(x=>x.id===b.dataset.nav);maps([s])});
+}
+function normalize(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+function cleanOCRLine(s){return String(s||'').replace(/[|]/g,' ').replace(/\s+/g,' ').trim()}
+function detect(text){
+ const lines=text.split(/\n/).map(cleanOCRLine).filter(Boolean), joined=lines.join(' ');
+ const digits=joined.replace(/[^0-9]/g,'');
+ let phone='';
+ const phoneMatches=joined.match(/(?:\+?57[\s.-]?)?3(?:[\s.-]?\d){9}/g)||[];
+ if(phoneMatches.length) phone=phoneMatches[0].replace(/\D/g,'').slice(-10);
+ else {const m=joined.match(/\b3\d{9}\b/);if(m)phone=m[0]}
+ const ref=(joined.match(/(?:gu[ií]a|tracking|env[ií]o|pedido|awb|no\.?|n[uú]mero)\s*[:#-]?\s*([A-Z0-9-]{6,})/i)||[])[1]||'';
+ const cashMatch=joined.match(/(?:contra\s*entrega|recaudo|cobrar|valor\s*a\s*pagar|total\s*a\s*pagar|cod)\s*[:$ ]{0,12}([\d.,]{3,})/i);
+ let cash=0;if(cashMatch){let raw=cashMatch[1].replace(/[^\d]/g,'');cash=Number(raw)||0}
+ // El nombre suele venir después de "Para" o "Destinatario"; tolera mayúsculas y puntuación.
+ let name='';
+ for(let i=0;i<lines.length;i++){
+   const m=lines[i].match(/^(?:para|destinatario|cliente)\s*[:.,-]?\s*(.*)$/i);
+   if(m){name=m[1].replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ' -]/g,'').trim();if(!name&&lines[i+1])name=lines[i+1];break}
+ }
+ if(!name){name=lines.find(l=>/^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ' -]+(?:\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ' -]+){1,3}$/.test(l)&&!/(bogota|colombia|norte|sur|etapa)/i.test(l))||''}
+ // Acepta direcciones de Bogotá con abreviaturas, letras de placa y complementos.
+ const addrStart=/\b(?:calle|cll\.?|carrera|cra\.?|kr\.?|transversal|tv\.?|diagonal|dg\.?|avenida|av\.?|autopista)\b/i;
+ let addrIndex=lines.findIndex(l=>addrStart.test(l));
+ let address='',notes=[];
+ if(addrIndex>=0){
+   address=lines[addrIndex];
+   for(let j=addrIndex+1;j<lines.length;j++){
+     const l=lines[j];
+     if(/\b(?:bogot[aá]|colombia)\b/i.test(l))continue;
+     if(/\b(?:cel|tel|telefono|teléfono|m[oó]vil)\b/i.test(l)||/^(?:para|destinatario)\b/i.test(l))continue;
+     if(/\b(?:gu[ií]a|tracking|pedido|awb)\b/i.test(l))continue;
+     if(/\b(?:bloque|torre|apto|apartamento|interior|int\.?|conjunto|c\.?r\.?|barrio|etapa|urbanizaci[oó]n|mz\.?|manzana|casa)\b/i.test(l)) address+=' · '+l;
+     else if(j>addrIndex+1) notes.push(l);
+   }
+ }
+ // Conserva datos de sector/conjunto incluso si OCR los separó de la dirección.
+ if(!address){const candidates=lines.filter(l=>/\b(?:bloque|torre|apto|apartamento|interior|int\.?|conjunto|c\.?r\.?|barrio|etapa|urbanizaci[oó]n|[aá]lamos|zarzamora)\b/i.test(l));address=candidates.join(' · ')}
+ return {name,phone,address,ref,cash,notes:notes.join(' · '),raw:text};
+}
+async function prepareOCRImage(file){
+ const bitmap=await createImageBitmap(file);const maxW=2200,scale=Math.min(2.2,maxW/bitmap.width);const w=Math.round(bitmap.width*scale),h=Math.round(bitmap.height*scale);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,w,h);bitmap.close?.();
+ const im=ctx.getImageData(0,0,w,h),d=im.data;
+ for(let i=0;i<d.length;i+=4){let y=.299*d[i]+.587*d[i+1]+.114*d[i+2];y=Math.max(0,Math.min(255,(y-128)*1.35+128));d[i]=d[i+1]=d[i+2]=y}
+ ctx.putImageData(im,0,0);return c;
+}
+function draftUI(){
+ $('drafts').innerHTML='';drafts.forEach((d,i)=>{let duplicate=!!(d.ref&&stops.some(s=>normalize(s.ref)===normalize(d.ref)))||!!(d.address&&stops.some(s=>normalize(s.address)===normalize(d.address)));
+ let el=document.createElement('div');el.className='draft';el.innerHTML=`<div class="drafthead"><b>Etiqueta ${i+1}</b><span class="tag ${duplicate?'dup':''}">${duplicate?'POSIBLE REPETIDO':'REVISAR DATOS'}</span></div><label>Destinatario</label><input data-field="name" data-i="${i}" value="${esc(d.name)}"><div class="row"><div><label>Teléfono</label><input data-field="phone" data-i="${i}" value="${esc(d.phone)}"></div><div><label>Guía / referencia</label><input data-field="ref" data-i="${i}" value="${esc(d.ref)}"></div></div><label>Dirección detectada</label><input data-field="address" data-i="${i}" value="${esc(d.address)}" placeholder="Completa la dirección"><div class="row"><div><label>Contraentrega COP</label><input type="number" data-field="cash" data-i="${i}" value="${esc(d.cash)}"></div><div><label>Notas</label><input data-field="notes" data-i="${i}" value="${esc(d.notes)}"></div></div><details><summary class="muted">Ver texto completo leído</summary><p class="muted">${esc(d.raw)}</p></details>`;$('drafts').appendChild(el)});
+ $('saveAll').classList.toggle('hidden',!drafts.length);
+ document.querySelectorAll('[data-field]').forEach(inp=>inp.oninput=()=>{let d=drafts[+inp.dataset.i];d[inp.dataset.field]=inp.dataset.field==='cash'?Number(inp.value)||0:inp.value});
+}
+$('photos').onchange=async e=>{
+ const files=[...e.target.files];if(!files.length)return;drafts=[];$('drafts').innerHTML='';$('ocrStatus').textContent='Iniciando lectura de '+files.length+' fotografía(s)...';
+ try{if(!window.Tesseract)throw Error('No cargó el motor OCR. Revisa la conexión.');const worker=await Tesseract.createWorker('spa');await worker.setParameters({tessedit_pageseg_mode:'6'});
+ for(let i=0;i<files.length;i++){ $('ocrStatus').textContent=`Mejorando foto y leyendo etiqueta ${i+1} de ${files.length}...`;let processed=await prepareOCRImage(files[i]);let result=await worker.recognize(processed);drafts.push(detect(result.data.text));draftUI()}
+ await worker.terminate();$('ocrStatus').textContent=`Lectura terminada: ${drafts.length} etiqueta(s). Corrige los campos antes de guardar.`;
+ }catch(err){$('ocrStatus').textContent='No se pudo completar el OCR: '+err.message}
+};
+$('saveAll').onclick=()=>{let added=0,skipped=0;drafts.forEach(d=>{let duplicate=(d.ref&&stops.some(s=>normalize(s.ref)===normalize(d.ref)))||(d.address&&stops.some(s=>normalize(s.address)===normalize(d.address)));if(duplicate){skipped++;return}if(!String(d.address||'').trim())return;stops.push({...d,id:crypto.randomUUID(),done:false,lat:null,lon:null});added++});drafts=[];draftUI();$('photos').value='';$('ocrStatus').textContent=`Guardados ${added}. Omitidos por posible repetición: ${skipped}. Los registros sin dirección no se guardaron.`;persist()};
+$('add').onclick=()=>{let address=$('address').value.trim();if(!address){alert('Escribe la dirección.');return}stops.push({id:crypto.randomUUID(),name:$('name').value,phone:$('phone').value,address,cash:+$('cash').value||0,ref:$('ref').value,notes:$('notes').value,done:false,lat:null,lon:null});['name','phone','ref','address','cash','notes'].forEach(id=>$(id).value='');persist()};
+$('gps').onclick=()=>{navigator.geolocation?.getCurrentPosition(p=>{$('origin').value=p.coords.latitude+','+p.coords.longitude},()=>alert('Activa el permiso de ubicación.'))};
+async function geocode(q){if(/^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(q)){let a=q.split(',').map(Number);return {lat:a[0],lon:a[1]}}let r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+', Colombia'),{headers:{'Accept-Language':'es'}});let j=await r.json();if(!j.length)throw Error('No se encontró: '+q);return {lat:+j[0].lat,lon:+j[0].lon}}
+function dist(a,b){let rad=x=>x*Math.PI/180,dlat=rad(b.lat-a.lat),dlon=rad(b.lon-a.lon),x=Math.sin(dlat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dlon/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+$('optimize').onclick=async()=>{let left=stops.filter(s=>!s.done);if(!left.length){alert('No hay pendientes');return}$('routeInfo').textContent='Ubicando direcciones; puede tardar...';try{let cur=$('origin').value.trim()?await geocode($('origin').value.trim()):null;if(!cur){let p=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej));cur={lat:p.coords.latitude,lon:p.coords.longitude}}for(let s of left){if(!s.lat){let c=await geocode(s.address);s.lat=c.lat;s.lon=c.lon}}let ordered=[];while(left.length){let k=0,best=Infinity;left.forEach((s,i)=>{let d=dist(cur,{lat:s.lat,lon:s.lon});if(d<best){best=d;k=i}});let n=left.splice(k,1)[0];ordered.push(n);cur={lat:n.lat,lon:n.lon}}stops=[...stops.filter(s=>s.done),...ordered];persist();$('routeInfo').textContent='Orden aproximado listo: '+ordered.length+' paradas. Verifica cada ubicación.';$('navigate').classList.remove('hidden')}catch(e){$('routeInfo').textContent='No se pudo ordenar: '+e.message}}
+function maps(items){if(!items.length)return;let last=items[items.length-1],url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(last.address)+'&travelmode=driving';let origin=$('origin').value.trim();if(origin)url+='&origin='+encodeURIComponent(origin);if(items.length>1)url+='&waypoints='+encodeURIComponent(items.slice(0,-1).map(s=>s.address).join('|'));window.open(url,'_blank')}
+$('navigate').onclick=()=>{let p=stops.filter(s=>!s.done);if(!p.length){alert('No hay pendientes');return}maps(p.slice(0,9));if(p.length>9)$('routeInfo').textContent='Se abrió un tramo de 9 paradas. Marca las entregas y vuelve a abrir el siguiente tramo.'};
+$('clear').onclick=()=>{if(confirm('¿Borrar todos los paquetes pendientes?')){stops=stops.filter(s=>s.done);persist()}};
+$('export').onclick=()=>{let rows=[['Destinatario','Telefono','Direccion','Contraentrega','Referencia','Estado','Notas'],...stops.map(s=>[s.name,s.phone,s.address,s.cash,s.ref,s.done?'Entregado':'Pendiente',s.notes])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='rutalista-paquetes.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
